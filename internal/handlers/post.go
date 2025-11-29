@@ -5,9 +5,9 @@ import (
 	"net/http"
 )
 
-func RegistRoutesPost(p *service.PostService) {
+func RegisterPostRoutes(p *service.PostService) {
 	http.HandleFunc("POST /posts", p.Post)
-	http.HandleFunc("GET /GetAllPost", p.GetAllPosts)
-	http.HandleFunc("POST /Postlike/{id}/like", p.PostLike)
+	http.HandleFunc("GET /posts", p.GetAllPosts)
+	http.HandleFunc("POST /posts/{id}/likes", p.PostLike)
 
 }

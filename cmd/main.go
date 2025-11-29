@@ -8,10 +8,10 @@ import (
 
 func main() {
 
-	ServiceUser := service.NewUserService()
-	ServicePost := service.NewPostService()
-	handlers.RegistRoutesUser(ServiceUser)
-	handlers.RegistRoutesPost(ServicePost)
+	userService := service.NewUserService()
+	postService := service.NewPostService()
+	handlers.RegisterUserRoutes(userService)
+	handlers.RegisterPostRoutes(postService)
 	err := http.ListenAndServe(":8080", nil)
 	if err != nil {
 		panic(err)

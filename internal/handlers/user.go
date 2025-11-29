@@ -5,7 +5,7 @@ import (
 	"net/http"
 )
 
-func RegistRoutesUser(u *service.UserService) {
-	http.HandleFunc("POST /Register", u.Register)
+func RegisterUserRoutes(u *service.UserService) {
+	http.HandleFunc("POST /users", u.Register)
 
 }
