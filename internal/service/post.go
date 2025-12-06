@@ -1,9 +1,8 @@
 package service
 
 import (
-	"encoding/json"
+	"fmt"
 	"microblog/internal/models"
-	"net/http"
 )
 
 type PostService struct {
@@ -17,54 +16,32 @@ func NewPostService() *PostService {
 
 }
 
-func (p *PostService) Post(w http.ResponseWriter, r *http.Request) {
-	if r.Method != "POST" {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-		return
-	}
-	post := &models.Post{}
+func (p *PostService) CreatePost(post *models.Post) error {
 
-	if err := json.NewDecoder(r.Body).Decode(post); err != nil {
-
-		http.Error(w, "Некорректный запрос: неверный формат JSON"+err.Error(), http.StatusBadRequest)
-		return
+	if post.ID == "" || post.Author == "" || post.Content == "" {
+		return fmt.Errorf("invalid post data")
 	}
 
 	p.Posts = append(p.Posts, post)
 
-}
-
-func (p *PostService) GetAllPosts(w http.ResponseWriter, r *http.Request) {
-	if r.Method != "GET" {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-		return
-	}
-
-	if err := json.NewEncoder(w).Encode(p.Posts); err != nil {
-
-		http.Error(w, "Ошибка: не удалось отправить данные "+err.Error(), http.StatusInternalServerError)
-		return
-	}
+	return nil
 
 }
 
-func (p *PostService) PostLike(w http.ResponseWriter, r *http.Request) {
-	if r.Method != "POST" {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-		return
-	}
+func (p *PostService) GetAllPosts() []*models.Post {
 
-	found := false
-	id := r.PathValue("id")
+	return p.Posts
+}
+
+func (p *PostService) PostLike(postID, userID string) error {
+
 	for _, post := range p.Posts {
-		if post.ID == id {
-			post.Likes = append(post.Likes, id)
-			w.WriteHeader(http.StatusOK)
-			found = true
+		if post.ID == postID {
+			post.Likes = append(post.Likes, userID)
+
+			return nil
 		}
 	}
-	if !found {
-		http.Error(w, "Пост с таким id не найден", http.StatusBadRequest)
 
-	}
+	return fmt.Errorf("post not found")
 }

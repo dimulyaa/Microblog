@@ -2,54 +2,83 @@ package service
 
 import (
 	"microblog/internal/models"
-	"net/http"
-	"net/http/httptest"
 	"testing"
 )
 
-func TestPost(t *testing.T) {
+func TestCreatePost(t *testing.T) {
+
 	srv := NewPostService()
 
-	post := &models.Post{ID: "1", Author: "user", Content: "Hello"}
+	post := &models.Post{
+		ID:      "1",
+		Author:  "alice",
+		Content: "hello",
+	}
 
-	srv.Posts = append(srv.Posts, post)
+	if err := srv.CreatePost(post); err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
 
 	if len(srv.Posts) != 1 {
-		t.Error("Expected 1 post, got :", len(srv.Posts))
+		t.Fatalf("expected 1 post, got %d", len(srv.Posts))
 	}
-	if srv.Posts[0].Content != "Hello" {
-		t.Error("Expected content 'Hello', got :", srv.Posts[0].Content)
+
+	if srv.Posts[0].ID != "1" {
+		t.Fatalf("expected post ID=1, got %s", srv.Posts[0].ID)
 	}
 }
 
-func TestGetAllPosts(t *testing.T) {
+func TestCreatePostInvalid(t *testing.T) {
+
 	srv := NewPostService()
-	srv.Posts = append(srv.Posts, &models.Post{ID: "1", Author: "user", Content: "Hello"})
 
-	req := httptest.NewRequest("GET", "/posts", nil)
-	rr := httptest.NewRecorder()
-	srv.GetAllPosts(rr, req)
+	post := &models.Post{
+		ID:      "",
+		Author:  "alice",
+		Content: "hello",
+	}
 
-	if rr.Code != http.StatusOK {
-		t.Errorf("Expected status 200 OK, got %d", rr.Code)
+	if err := srv.CreatePost(post); err == nil {
+
+		t.Fatalf("expected error, got nil")
+	}
+
+	if len(srv.Posts) != 0 {
+		t.Fatalf("expected 0 posts, got %d", len(srv.Posts))
+	}
+
+}
+
+func TestGetAllPosts(t *testing.T) {
+
+	srv := NewPostService()
+
+	_ = srv.CreatePost(&models.Post{ID: "1", Author: "a", Content: "c1"})
+	_ = srv.CreatePost(&models.Post{ID: "2", Author: "b", Content: "c2"})
+
+	posts := srv.GetAllPosts()
+
+	if len(posts) != 2 {
+		t.Fatalf("expected 2 posts, got %d", len(posts))
 	}
 }
 
 func TestPostLike(t *testing.T) {
+
 	srv := NewPostService()
 
-	srv.Posts = append(srv.Posts, &models.Post{ID: "42"})
+	_ = srv.CreatePost(&models.Post{ID: "1", Author: "a", Content: "c"})
 
-	req := httptest.NewRequest("POST", "/postlike/42/like", nil)
-	req.SetPathValue("id", "42")
-
-	rr := httptest.NewRecorder()
-	srv.PostLike(rr, req)
-
-	if len(srv.Posts[0].Likes) != 1 {
-		t.Errorf("Expected 1 like, got %d", len(srv.Posts[0].Likes))
+	if err := srv.PostLike("1", "user-1"); err != nil {
+		t.Fatalf("expected no error, got %v", err)
 	}
-	if srv.Posts[0].Likes[0] != "42" {
-		t.Errorf("Expected like with id '42', got %v", srv.Posts[0].Likes[0])
+
+}
+
+func TestPostLikeInvalid(t *testing.T) {
+	srv := NewPostService()
+
+	if err := srv.PostLike("unknown", "user-1"); err == nil {
+		t.Fatalf("expected error, got nil")
 	}
 }

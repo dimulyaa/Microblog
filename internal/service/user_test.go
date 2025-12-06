@@ -6,14 +6,42 @@ import (
 )
 
 func TestRegister(t *testing.T) {
-	service := NewUserService()
-	user := &models.User{ID: "10", Username: "Dima"}
-	service.Users[user.ID] = user
+	srv := NewUserService()
 
-	if _, ok := service.Users["10"]; !ok {
-		t.Errorf("Пользователь с ID '10' не найден")
+	user := &models.User{
+
+		ID:       "u1",
+		Username: "alice",
 	}
-	if service.Users["10"].Username != "Dima" {
-		t.Errorf("Ожидалось имя'Dima',получено %v", service.Users["10"].Username)
+
+	if err := srv.Register(user); err != nil {
+
+		t.Fatalf("expected no error, got %v", err)
+	}
+	if len(srv.Users) != 1 {
+		t.Fatalf("expected 1 user, got %d", len(srv.Users))
+	}
+
+	if _, ok := srv.Users["u1"]; !ok {
+		t.Fatalf("expected user with ID u1 in map")
+	}
+}
+
+func TestRegisterInvalid(t *testing.T) {
+
+	srv := NewUserService()
+
+	user := &models.User{
+
+		ID:       "",
+		Username: "alice",
+	}
+
+	if err := srv.Register(user); err == nil {
+		t.Fatalf("expected error, got nil")
+	}
+
+	if len(srv.Users) != 0 {
+		t.Fatalf("expected 0 users, got %d", len(srv.Users))
 	}
 }
