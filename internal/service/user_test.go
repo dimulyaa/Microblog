@@ -10,7 +10,6 @@ func TestRegister(t *testing.T) {
 
 	user := &models.User{
 
-		ID:       "u1",
 		Username: "alice",
 	}
 
@@ -22,26 +21,29 @@ func TestRegister(t *testing.T) {
 		t.Fatalf("expected 1 user, got %d", len(srv.Users))
 	}
 
-	if _, ok := srv.Users["u1"]; !ok {
-		t.Fatalf("expected user with ID u1 in map")
+	if _, ok := srv.Users["alice"]; !ok {
+		t.Fatalf("expected user with Username alice in map")
+	}
+
+	if user.ID == "" {
+		t.Fatalf("expected generated ID, got empty")
 	}
 }
 
-func TestRegisterInvalid(t *testing.T) {
-
+func TestRegisterDuplicate(t *testing.T) {
 	srv := NewUserService()
 
-	user := &models.User{
-
-		ID:       "",
-		Username: "alice",
+	u1 := &models.User{Username: "alice"}
+	if err := srv.Register(u1); err != nil {
+		t.Fatalf("expected no error, got %v", err)
 	}
 
-	if err := srv.Register(user); err == nil {
+	u2 := &models.User{Username: "alice"}
+	if err := srv.Register(u2); err == nil {
 		t.Fatalf("expected error, got nil")
 	}
 
-	if len(srv.Users) != 0 {
-		t.Fatalf("expected 0 users, got %d", len(srv.Users))
+	if len(srv.Users) != 1 {
+		t.Fatalf("expected 1 user, got %d", len(srv.Users))
 	}
 }
